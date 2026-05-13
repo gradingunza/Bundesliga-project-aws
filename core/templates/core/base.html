@@ -1,0 +1,457 @@
+<!-- core/templates/core/base.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Bundesliga Wrapped — {% block title %}Saison personnalisée{% endblock %}</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0A0E1A;
+            --bg-card: #111827;
+            --border-card: #1F2937;
+            --bundes-red: #E0001A;
+            --bundes-red-dark: #9B0012;
+            --accent-green: #00C2A0;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 10% 20%, rgba(224,0,26,0.05) 0%, rgba(0,0,0,0) 80%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,
+        .btn {
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* ========== HEADER ========== */
+
+        .main-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .logo-mobile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .only-logo {
+            font-size: 2.4rem;
+            color: var(--bundes-red);
+            line-height: 1;
+            display: block;
+        }
+
+        /* ========== NAV DESKTOP ========== */
+
+        .user-nav-desktop {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-greeting {
+            color: var(--accent-green);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 0.9rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .user-link:hover {
+            color: var(--accent-green);
+        }
+
+        .user-logout {
+            color: #ff6b6b;
+        }
+
+        .user-logout:hover {
+            color: #ff8888;
+        }
+
+        /* ========== BURGER MOBILE ========== */
+
+        .nav-container {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .burger-btn {
+            width: 44px;
+            height: 44px;
+            background: #111827;
+            border: 1px solid #1F2937;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            position: relative;
+            z-index: 1001;
+        }
+
+        .burger-line {
+            width: 24px;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .burger-btn.active .burger-line:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .burger-btn.active .burger-line:nth-child(2) {
+            opacity: 0;
+        }
+
+        .burger-btn.active .burger-line:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .burger-menu {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: #111827;
+            border: 1px solid #1F2937;
+            border-radius: 18px;
+            padding: 0.8rem;
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.25s ease;
+            z-index: 1000;
+            box-shadow: 0 18px 35px rgba(0,0,0,0.45);
+        }
+
+        .burger-menu.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .burger-menu a,
+        .burger-menu button {
+            display: block;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-radius: 12px;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .burger-menu a:hover,
+        .burger-menu button:hover {
+            background: #1E293B;
+            color: white;
+        }
+
+        .burger-menu .user-greeting-menu {
+            padding: 0.75rem 1rem;
+            color: var(--accent-green);
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-bottom: 1px solid #1F2937;
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .burger-menu .logout-button {
+            color: #ff6b6b;
+        }
+
+        /* ========== MESSAGES ========== */
+
+        .messages {
+            margin-bottom: 2rem;
+        }
+
+        .alert {
+            padding: 0.9rem 1.2rem;
+            border-radius: 16px;
+            font-weight: 500;
+            backdrop-filter: blur(8px);
+            margin-bottom: 0.8rem;
+        }
+
+        .alert.success {
+            background: rgba(0,194,160,0.15);
+            border-left: 4px solid var(--accent-green);
+            color: #ccfcf0;
+        }
+
+        .alert.warning {
+            background: rgba(224,0,26,0.12);
+            border-left: 4px solid var(--bundes-red);
+            color: #ffe0e3;
+        }
+
+        .alert.info {
+            background: rgba(59,130,246,0.12);
+            border-left: 4px solid #3B82F6;
+            color: #bfdbfe;
+        }
+
+        .alert.error {
+            background: rgba(224,0,26,0.12);
+            border-left: 4px solid var(--bundes-red);
+            color: #ffe0e3;
+        }
+
+        /* ========== BOUTONS ========== */
+
+        .btn-primary {
+            background: var(--bundes-red);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--bundes-red-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-card);
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        /* ========== FOOTER ========== */
+
+        .main-footer {
+            margin-top: 5rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-card);
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ========== RESPONSIVE ========== */
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .main-header {
+                margin-bottom: 1rem;
+            }
+
+            .only-logo {
+                font-size: 2.1rem;
+            }
+
+            .user-nav-desktop {
+                display: none;
+            }
+
+            .nav-container {
+                display: block;
+            }
+
+            .main-footer {
+                margin-top: 3rem;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .nav-container {
+                display: none;
+            }
+
+            .user-nav-desktop {
+                display: flex;
+            }
+
+            .container {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <div class="container">
+
+        <header class="main-header">
+
+            <!-- Logo simple : seulement l'éclair -->
+            <a href="{% url 'home' %}" class="logo-mobile">
+                <span class="only-logo">⚡</span>
+            </a>
+
+            <!-- Navigation desktop -->
+            <div class="user-nav-desktop">
+                {% if user.is_authenticated %}
+                    <span class="user-greeting">
+                        👋 Bonjour, {{ user.username }}
+                    </span>
+
+                    <a href="{% url 'profile' %}" class="user-link">
+                        📁 Mon profil
+                    </a>
+
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="user-link user-logout">
+                            🚪 Déconnexion
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="user-link">
+                        🔐 Connexion
+                    </a>
+
+                    <a href="{% url 'register' %}" class="user-link">
+                        📝 Inscription
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Burger menu mobile -->
+            <div class="nav-container">
+                <button class="burger-btn" id="burgerBtn" type="button" aria-label="Ouvrir le menu">
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                    <span class="burger-line"></span>
+                </button>
+
+                <div class="burger-menu" id="burgerMenu">
+                    {% if user.is_authenticated %}
+                        <div class="user-greeting-menu">
+                            👋 Bonjour, {{ user.username }}
+                        </div>
+
+                        <a href="{% url 'profile' %}">
+                            📁 Mon profil
+                        </a>
+
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-button">
+                                🚪 Déconnexion
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}">
+                            🔐 Connexion
+                        </a>
+
+                        <a href="{% url 'register' %}">
+                            📝 Inscription
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+        </header>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}info{% elif message.tags == 'error' %}error{% else %}warning{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+        <footer class="main-footer">
+            <p>⚽ data via football-data.org · made for fans · Bundesliga Wrapped</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const burgerBtn = document.getElementById('burgerBtn');
+        const burgerMenu = document.getElementById('burgerMenu');
+
+        if (burgerBtn && burgerMenu) {
+            burgerBtn.addEventListener('click', function(event) {
+                event.stopPropagation();
+                burgerBtn.classList.toggle('active');
+                burgerMenu.classList.toggle('open');
+            });
+
+            document.addEventListener('click', function(event) {
+                if (!burgerBtn.contains(event.target) && !burgerMenu.contains(event.target)) {
+                    burgerBtn.classList.remove('active');
+                    burgerMenu.classList.remove('open');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Accueil — choisis ton camp{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.55; }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+
+    .mobile-page {
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 0.75rem;
+    }
+
+    .hero-section {
+        animation: fadeInUp 0.5s ease-out;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-card {
+        background:
+            radial-gradient(circle at top left, rgba(224, 0, 26, 0.22), transparent 35%),
+            linear-gradient(135deg, #0F172A, #0A0E16);
+        border: 1px solid rgba(224, 0, 26, 0.25);
+        border-radius: 26px;
+        padding: 1.4rem 1rem;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(224,0,26,0.14);
+        border: 1px solid rgba(224,0,26,0.25);
+        color: #FF4D5E;
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        margin-bottom: 1rem;
+    }
+
+    .hero-title {
+        font-size: 1.45rem;
+        line-height: 1.2;
+        font-weight: 800;
+        margin-bottom: 0.65rem;
+        color: #FFFFFF;
+    }
+
+    .hero-subtitle {
+        color: #9CA3AF;
+        font-size: 0.86rem;
+        line-height: 1.5;
+        margin-bottom: 1.3rem;
+    }
+
+    .team-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .team-select {
+        width: 100%;
+        background: #111827;
+        border: 1px solid #263244;
+        color: #FFFFFF;
+        padding: 0.85rem 1rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        outline: none;
+    }
+
+    .btn-primary,
+    .btn-outline {
+        width: 100%;
+        border-radius: 999px;
+        padding: 0.85rem 1rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #E0001A;
+        color: #FFFFFF;
+        border: none;
+    }
+
+    .btn-success {
+        background: #00C2A0;
+        color: #07111F;
+    }
+
+    .btn-outline {
+        background: rgba(255,255,255,0.03);
+        color: #E5E7EB;
+        border: 1px solid #334155;
+    }
+
+    .fav-section {
+        margin-top: 1.25rem;
+        padding-top: 1.1rem;
+        border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .fav-club {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .fav-club-label {
+        color: #9CA3AF;
+        font-size: 0.82rem;
+    }
+
+    .fav-club-name {
+        color: #FFFFFF;
+        background: rgba(224,0,26,0.16);
+        border: 1px solid rgba(224,0,26,0.25);
+        padding: 0.28rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        max-width: 100%;
+    }
+
+    .action-buttons,
+    .guest-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .guest-message {
+        background: rgba(0,0,0,0.28);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 22px;
+        padding: 1.2rem 1rem;
+    }
+
+    .guest-message p {
+        color: #D1D5DB;
+        font-size: 0.88rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+    }
+
+    .matchs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .matchs-title {
+        font-size: 1.1rem;
+        color: #FFFFFF;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .matchs-subtitle {
+        color: #6B7280;
+        font-size: 0.68rem;
+        margin-top: 0.2rem;
+    }
+
+    .live-badge {
+        color: #FF4D5E;
+        background: rgba(224,0,26,0.14);
+        border: 1px solid rgba(224,0,26,0.25);
+        padding: 0.32rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.62rem;
+        font-weight: 800;
+        white-space: nowrap;
+        animation: pulse 1.5s infinite;
+    }
+
+    .matchs-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .match-card {
+        background: #0F172A;
+        border: 1px solid #1E293B;
+        border-radius: 22px;
+        padding: 0.9rem;
+        overflow: hidden;
+        animation: fadeInUp 0.45s ease-out;
+    }
+
+    .match-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        padding-bottom: 0.65rem;
+        margin-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .match-competition {
+        color: #94A3B8;
+        font-size: 0.65rem;
+        background: #111827;
+        border: 1px solid #1F2937;
+        padding: 0.25rem 0.55rem;
+        border-radius: 999px;
+    }
+
+    .match-status-finished,
+    .match-status-live,
+    .match-status-scheduled {
+        font-size: 0.62rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .match-status-finished {
+        color: #4ECDC4;
+    }
+
+    .match-status-live {
+        color: #FF4D5E;
+        animation: pulse 1s infinite;
+    }
+
+    .match-status-scheduled {
+        color: #94A3B8;
+    }
+
+    .match-body {
+        display: grid;
+        grid-template-columns: 1fr 76px 1fr;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .team-box {
+        min-width: 0;
+        text-align: center;
+    }
+
+    .team-logo {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 0.55rem;
+        background: #0A0E16;
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 16px;
+        padding: 0.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .team-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .team-name {
+        color: #F9FAFB;
+        font-size: 0.72rem;
+        font-weight: 700;
+        line-height: 1.25;
+        min-height: 1.8em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .score-box {
+        text-align: center;
+        min-width: 0;
+    }
+
+    .score-value {
+        display: inline-block;
+        color: #FFFFFF;
+        background: #111827;
+        border: 1px solid #1F2937;
+        border-radius: 999px;
+        padding: 0.35rem 0.55rem;
+        font-size: 1rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .score-live {
+        background: rgba(224,0,26,0.16);
+        border-color: rgba(224,0,26,0.32);
+        color: #FF4D5E;
+    }
+
+    .score-date {
+        color: #CBD5E1;
+        background: #111827;
+        border: 1px solid #1F2937;
+        border-radius: 999px;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.62rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .vs-label {
+        color: #64748B;
+        font-size: 0.55rem;
+        font-weight: 800;
+        margin-top: 0.25rem;
+    }
+
+    .empty-state {
+        background: #0F172A;
+        border: 1px solid #1E293B;
+        border-radius: 22px;
+        padding: 2rem 1rem;
+        text-align: center;
+        color: #94A3B8;
+    }
+
+    .empty-state span {
+        font-size: 2rem;
+    }
+
+    .empty-state p {
+        margin-top: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    @media (min-width: 640px) {
+        .mobile-page {
+            max-width: 920px;
+            padding: 1rem;
+        }
+
+        .team-form,
+        .action-buttons,
+        .guest-buttons {
+            flex-direction: row;
+            justify-content: center;
+        }
+
+        .btn-primary,
+        .btn-outline {
+            width: auto;
+            min-width: 180px;
+        }
+
+        .team-select {
+            max-width: 320px;
+        }
+
+        .matchs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .mobile-page {
+            max-width: 1200px;
+        }
+
+        .matchs-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+</style>
+
+<div class="mobile-page">
+
+    <section class="hero-section">
+        <div class="hero-card">
+
+            <div class="hero-badge">
+                ⚡ 12E HOMME ⚡
+            </div>
+
+            <h2 class="hero-title">
+                🇩🇪 Fan depuis toujours ?
+            </h2>
+
+            <p class="hero-subtitle">
+                Choisis ton club. On analyse la saison pour toi.
+            </p>
+
+            {% if user.is_authenticated %}
+
+                <form method="post" action="{% url 'select_team' %}">
+                    {% csrf_token %}
+
+                    <div class="team-form">
+                        <select name="team_name" required class="team-select">
+                            <option value="">⚡ — sélectionne ton club —</option>
+
+                            {% for key, value in teams.items %}
+                                <option value="{{ value }}" {% if favorite_team == value %}selected{% endif %}>
+                                    {{ key }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <button type="submit" class="btn-primary">
+                            ✅ Valider
+                        </button>
+                    </div>
+                </form>
+
+                {% if favorite_team %}
+                    <div class="fav-section">
+                        <div class="fav-club">
+                            <span>❤️</span>
+                            <span class="fav-club-label">Ton club :</span>
+                            <span class="fav-club-name">{{ favorite_team }}</span>
+                        </div>
+
+                        <div class="action-buttons">
+                            <a href="{% url 'wrapped' %}" class="btn-primary btn-success">
+                                🎁 Mon Wrapped →
+                            </a>
+
+                            <a href="{% url 'reset' %}" class="btn-outline">
+                                🔄 Changer d'équipe
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+            {% else %}
+
+                <div class="guest-message">
+                    <p>🔒 Connecte-toi pour débloquer ton Wrapped personnalisé !</p>
+
+                    <div class="guest-buttons">
+                        <a href="{% url 'login' %}" class="btn-primary">
+                            🔐 Se connecter
+                        </a>
+
+                        <a href="{% url 'register' %}" class="btn-outline">
+                            📝 Créer un compte
+                        </a>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+
+    <section>
+        <div class="matchs-header">
+            <div>
+                <h3 class="matchs-title">📆 Derniers matchs</h3>
+                <p class="matchs-subtitle">Bundesliga · résultats & directs</p>
+            </div>
+
+            <span class="live-badge">
+                ⚡ LIVE
+            </span>
+        </div>
+
+        <div class="matchs-grid">
+
+            {% for match in matches %}
+
+                <div class="match-card">
+
+                    <div class="match-header">
+                        <span class="match-competition">
+                            {{ match.competition.name }}
+                        </span>
+
+                        {% if match.status == 'FINISHED' %}
+                            <span class="match-status-finished">✅ TERMINÉ</span>
+                        {% elif match.status == 'IN_PLAY' %}
+                            <span class="match-status-live">🔴 DIRECT</span>
+                        {% else %}
+                            <span class="match-status-scheduled">⏳ PROGRAMMÉ</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="match-body">
+
+                        <div class="team-box">
+                            <div class="team-logo">
+                                <img
+                                    src="{{ match.homeTeam.logo }}"
+                                    alt="{{ match.homeTeam.name }}"
+                                    loading="lazy"
+                                    onerror="this.onerror=null; this.parentElement.innerHTML='🏆'; this.parentElement.style.fontSize='24px';"
+                                >
+                            </div>
+
+                            <div class="team-name">
+                                {{ match.homeTeam.name }}
+                            </div>
+                        </div>
+
+                        <div class="score-box">
+                            {% if match.status == 'FINISHED' %}
+                                <div class="score-value">
+                                    {{ match.score.fullTime.home }} - {{ match.score.fullTime.away }}
+                                </div>
+                            {% elif match.status == 'IN_PLAY' %}
+                                <div class="score-value score-live">
+                                    {{ match.score.fullTime.home }} - {{ match.score.fullTime.away }}
+                                </div>
+                            {% else %}
+                                <div class="score-date">
+                                    {{ match.utcDate|slice:":10" }}
+                                </div>
+                            {% endif %}
+
+                            <div class="vs-label">VS</div>
+                        </div>
+
+                        <div class="team-box">
+                            <div class="team-logo">
+                                <img
+                                    src="{{ match.awayTeam.logo }}"
+                                    alt="{{ match.awayTeam.name }}"
+                                    loading="lazy"
+                                    onerror="this.onerror=null; this.parentElement.innerHTML='🏆'; this.parentElement.style.fontSize='24px';"
+                                >
+                            </div>
+
+                            <div class="team-name">
+                                {{ match.awayTeam.name }}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <span>⚽</span>
+                    <p>Aucun match chargé.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
